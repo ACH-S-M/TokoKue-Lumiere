@@ -2,8 +2,74 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.{ts,tsx}';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+
+    --color-cream: #FAF6EF;
+    --color-warm-white: #FFFDFA;
+    --color-espresso: #34251F;
+    --color-cocoa: #68463A;
+    --color-rose: #D9B3AA;
+    --color-gold: #B68A55;
+    --color-linen: #E8DDD1;
+    --color-success: #35664B;
+    --color-danger: #A52E37;
+    --color-warning: #805522;
+}
+
+:root {
+    --color-bg: #FAF6EF;
+    --color-surface: #FFFDFA;
+    --color-text: #34251F;
+    --color-muted: #68463A;
+    --color-rose: #D9B3AA;
+    --color-gold: #B68A55;
+    --color-border: #E8DDD1;
+    --color-success: #35664B;
+    --color-danger: #A52E37;
+    --color-warning: #805522;
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-ui: "DM Sans", system-ui, sans-serif;
+    --radius-card: 10px;
+    --radius-control: 8px;
+    --page-max: 1280px;
+    --shadow-overlay: 0 8px 32px rgb(52 37 31 / 10%);
+}
+
+html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-muted);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

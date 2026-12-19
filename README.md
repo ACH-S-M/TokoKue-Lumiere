@@ -1,58 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LUMIÈRE — Artisan Patisserie E-commerce
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web e-commerce toko kue berbasis **Laravel 13**, **Inertia.js**, **React + TypeScript**, dan **Tailwind CSS v4** dengan model produk **satu kue, banyak varian ukuran** (*product variants*, bukan duplikasi kartu produk).
 
-## About Laravel
+## Fitur Terimplementasi (P0 + Akun & Dashboard P1)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Katalog & Produk Berbasis Varian**: Satu kartu per produk induk dengan harga *Mulai dari* yang dihitung dari varian aktif yang tersedia di server; halaman detail dinamis untuk memilih ukuran (`XS`/`S`/`M`/`L`/`XL`), diameter, estimasi porsi, ketersediaan stok, ucapan kue opsional, serta subtotal langsung.
+- **Keranjang Belanja Server-Validated**: Item diidentifikasi per `variant_id` dan kunci personalisasi, mendukung penggabungan varian identik, pemisahan ukuran berbeda, validasi stok real-time, serta alur konfirmasi ulang bila harga berubah sebelum checkout.
+- **Checkout & Integritas Inventori**: Mendukung *guest checkout* maupun pelanggan terdaftar, validasi terpisah untuk *Pickup* vs *Delivery*, slot produksi untuk produk *Made to Order*, *checkout idempotency key*, dan reservasi stok atomik (`lockForUpdate`) dengan masa kedaluwarsa (`lumiere:release-expired-reservations`).
+- **Pembayaran & Webhook**: Endpoint `POST /payments/webhook` dengan verifikasi signature HMAC (`X-Lumiere-Signature`), deduplikasi event di tabel `payment_events`, konsumsi stok atomik saat `paid`, pelepasan reservasi saat `failed`/`expired`, dan penandaan `needs_reconciliation` untuk pembayaran terlambat tanpa stok.
+- **Kontrol Akses Pesanan**: Halaman status pesanan memisahkan status pembayaran dan *fulfillment*, dan dilindungi `OrderPolicy` (pemilik akun, admin, atau *guest access token*).
+- **Panel Admin (`/admin`)**: Dilindungi middleware role `admin`; tersedia ringkasan metrik nyata (omzet lunas, stok rendah, varian terlaris), CRUD kategori, CRUD produk + upload foto + editor varian ukuran dinamis (termasuk arsip varian historis), serta transisi status pesanan sesuai *state machine*.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Persyaratan & Instalasi Lokal
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP >= 8.3 (dengan ekstensi `pdo_sqlite` atau `pdo_mysql`, `gd`, `mbstring`, `openssl`)
+- Composer 2.x
+- Node.js >= 20 & npm
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+cd TokoKue-Lumiere
+composer install
+npm install
+php artisan key:generate
+php artisan storage:link
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Konfigurasi `.env`
 
-## Contributing
+Default `.env` menggunakan SQLite (`DB_CONNECTION=sqlite`) agar langsung berjalan. Untuk beralih ke MySQL 8:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tokokue_lumiere
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Code of Conduct
+LUMIERE_PAYMENT_MODE=demo_sandbox
+LUMIERE_WEBHOOK_SECRET=ganti-dengan-secret-produksi
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Penjadwalan Pelepasan Reservasi Kedaluwarsa
 
-## Security Vulnerabilities
+Perintah `lumiere:release-expired-reservations` sudah dijadwalkan setiap 5 menit di `routes/console.php`. Untuk menjalankannya di server atau lokal:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+php artisan schedule:work
+```
 
-## License
+## Akun Demo
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Admin**: `admin@lumiere.demo` / `password`
+- **Pelanggan**: `pelanggan@lumiere.demo` / `password`
+
+## Status Real vs Demo / Belum Diimplementasi (P1)
+
+- **Sudah nyata di server**: Katalog varian, keranjang database + cookie guest HttpOnly, reservasi stok/slot atomik, verifikasi webhook HMAC + deduplikasi, RBAC admin, upload gambar lokal, dan suite pengujian otomatis PHPUnit.
+- **Mode demo**: Gerbang pembayaran berjalan pada mode `demo_sandbox` (`LUMIERE_PAYMENT_MODE=demo_sandbox`) yang mengirim payload webhook HMAC ke `PaymentWebhookService` dari halaman status pesanan; alamat toko, kontak, dan foto produk adalah aset demo.
+- **Di luar cakupan / P1 lanjutan**: Integrasi provider pembayaran produksi (Midtrans/Xendit), voucher promo (`F12`), serta notifikasi Email/WhatsApp (`F13`).
+
+## Pengujian & Verifikasi
+
+```powershell
+npx tsc --noEmit
+npm run build
+php artisan test
+php vendor/bin/pint --test
+```
